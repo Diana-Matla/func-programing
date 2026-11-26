@@ -1,11 +1,3 @@
-"""Точка входу ЛР 6, варіант 9 - "Декоратор валідації аргументів".
-
-Приклади запуску:
-    python main.py                         # демо
-    python main.py --weight 70 --height 1.75
-    python main.py --weight -5 --height 1.75   # помилка валідації, код виходу 1
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -41,7 +33,6 @@ CURRENCY = all_of(
 
 @dataclass(frozen=True)
 class Services:
-    """Набір задекорованих сервісних функцій."""
 
     bmi: Callable[[float, float], float]
     register_user: Callable[..., dict[str, Any]]
@@ -58,13 +49,6 @@ def build_services(
     rate_provider: Callable[[str], float] | None = None,
     on_error: Callable[[ValidationError], None] | None = None,
 ) -> Services:
-    """HOF-фабрика: усі залежності ін'єктуються, функції бачать їх через замикання.
-
-    Порядок декораторів (застосовуються знизу вгору, виконуються зверху вниз):
-    ``@timed`` зовні - час логується навіть для відхилених викликів (finally);
-    ``@validate`` над ``@cached``/``@retries`` - некоректні дані не потрапляють
-    ні в кеш, ні в повтори.
-    """
 
     @timed("bmi", unit="us", logger=logger, clock=clock)
     @validate(
@@ -125,14 +109,12 @@ def build_services(
         logger=logger,
     )
     def exchange_rate(currency: str) -> float:
-        """Курс валюти до гривні від зовнішнього постачальника."""
         return provider(currency)
 
     return Services(bmi, register_user, apply_discount, exchange_rate)
 
 
 def _flaky_provider(fail_times: int) -> Callable[[str], float]:
-    """Імітація нестабільного API: перші ``fail_times`` викликів - ConnectionError."""
     calls = make_counter()
     rates = {"USD": 41.5, "EUR": 48.2}
 
@@ -156,7 +138,6 @@ def _try(log: Callable[[str], None], title: str, call: Callable[[], object]) -> 
 def demo(
     log: Callable[[str], None], sleep: Callable[[float], None] = time.sleep
 ) -> int:
-    """Демо на коректних і некоректних даних. Повертає к-сть відхилених викликів."""
     rejected = 0
 
     def on_error(_: ValidationError) -> None:
@@ -224,7 +205,6 @@ def main(
     *,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
-    """Точка входу. ``sleep`` ін'єктується, щоб тести не чекали реального часу."""
     args = parse_args(argv)
     if args.weight is None:
         demo(print, sleep)

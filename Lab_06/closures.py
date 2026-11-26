@@ -1,12 +1,3 @@
-"""Замикання (closures) для ЛР 6, варіант 9.
-
-1. Базові патерни з методички: ``make_counter`` (стан через ``nonlocal``)
-   та ``make_logger`` (ін'єкція залежності - префікс і "приймач" рядків).
-2. Фабрика валідаторів-замикань. Кожна фабрика (``in_range``, ``matches``, ...)
-   захоплює свої параметри і повертає валідатор ``Callable[[Any], str | None]``:
-   ``None`` - значення коректне, рядок - текст помилки.
-"""
-
 from __future__ import annotations
 
 import re
@@ -33,11 +24,7 @@ __all__ = [
 ]
 
 
-# --------------------------------------------------------------------------
-# Базові замикання
-# --------------------------------------------------------------------------
 def make_counter(start: int = 0) -> Callable[[], int]:
-    """Лічильник викликів: стан ``value`` у замиканні, змінюється через nonlocal."""
     value = start
 
     def inc() -> int:
@@ -51,7 +38,6 @@ def make_counter(start: int = 0) -> Callable[[], int]:
 def make_logger(
     prefix: str, sink: Callable[[str], None] = print
 ) -> Callable[[str], None]:
-    """Логер з префіксом. ``sink`` - куди писати (print, файл, список у тестах)."""
 
     def log(msg: str) -> None:
         sink(f"[{prefix}] {msg}")
@@ -60,10 +46,6 @@ def make_logger(
 
 
 def make_log_collector() -> tuple[Callable[[str], None], Callable[[], list[str]]]:
-    """Пара замикань над одним спільним списком: (записати, отримати копію історії).
-
-    Зручна фейкова залежність ``logger`` для тестів.
-    """
     history: list[str] = []
 
     def write(msg: str) -> None:
@@ -75,16 +57,12 @@ def make_log_collector() -> tuple[Callable[[str], None], Callable[[], list[str]]
     return write, read
 
 
-# --------------------------------------------------------------------------
-# Фабрика валідаторів-замикань
-# --------------------------------------------------------------------------
 def in_range(
     min_value: float | None = None,
     max_value: float | None = None,
     *,
     inclusive: bool = True,
 ) -> Validator:
-    """Значення в діапазоні [min, max] (або (min, max) при ``inclusive=False``)."""
     if min_value is None and max_value is None:
         raise ValueError("in_range: потрібна хоча б одна межа")
     if min_value is not None and max_value is not None and min_value > max_value:
@@ -110,11 +88,6 @@ def in_range(
 
 
 def of_type(*types: type, allow_bool: bool = False) -> Validator:
-    """Значення має один із типів ``types``.
-
-    ``bool`` у Python - підклас ``int``, тому за замовчуванням True/False
-    відхиляються, якщо явно не дозволені (``allow_bool=True``) або bool не в ``types``.
-    """
     if not types:
         raise ValueError("of_type: потрібен хоча б один тип")
     names = " | ".join(t.__name__ for t in types)
@@ -129,12 +102,10 @@ def of_type(*types: type, allow_bool: bool = False) -> Validator:
 
 
 def positive() -> Validator:
-    """Строго додатне число."""
     return in_range(0, None, inclusive=False)
 
 
 def non_empty() -> Validator:
-    """Непорожній рядок/колекція (рядок з одних пробілів теж вважається порожнім)."""
 
     def check(value: Any) -> str | None:
         if isinstance(value, str):
@@ -148,7 +119,6 @@ def non_empty() -> Validator:
 
 
 def length_between(min_len: int = 0, max_len: int | None = None) -> Validator:
-    """Довжина в межах [min_len, max_len]."""
     if min_len < 0 or (max_len is not None and max_len < min_len):
         raise ValueError(f"length_between: некоректні межі {min_len}..{max_len}")
 
@@ -167,7 +137,6 @@ def length_between(min_len: int = 0, max_len: int | None = None) -> Validator:
 
 
 def matches(pattern: str, description: str | None = None) -> Validator:
-    """Рядок повністю відповідає регулярному виразу (компілюється один раз)."""
     regex = re.compile(pattern)  # захоплюється замиканням
     what = description or f"шаблону {pattern!r}"
 
@@ -180,7 +149,6 @@ def matches(pattern: str, description: str | None = None) -> Validator:
 
 
 def one_of(*choices: Any) -> Validator:
-    """Значення - один із дозволених варіантів."""
     if not choices:
         raise ValueError("one_of: потрібен хоча б один варіант")
     allowed = tuple(choices)
@@ -192,7 +160,6 @@ def one_of(*choices: Any) -> Validator:
 
 
 def predicate(test: Callable[[Any], bool], message: str) -> Validator:
-    """Довільна умова: ``test(value)`` має повернути True."""
 
     def check(value: Any) -> str | None:
         return None if test(value) else message
@@ -201,7 +168,6 @@ def predicate(test: Callable[[Any], bool], message: str) -> Validator:
 
 
 def all_of(*validators: Validator) -> Validator:
-    """Композиція: усі валідатори по черзі, повертається перша помилка."""
 
     def check(value: Any) -> str | None:
         for validator in validators:
@@ -214,7 +180,6 @@ def all_of(*validators: Validator) -> Validator:
 
 
 def optional(validator: Validator) -> Validator:
-    """Пропускає ``None``, інакше застосовує ``validator``."""
 
     def check(value: Any) -> str | None:
         return None if value is None else validator(value)

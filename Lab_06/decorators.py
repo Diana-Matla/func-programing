@@ -1,14 +1,3 @@
-"""Параметризовані декоратори (фабрики декораторів) для ЛР 6, варіант 9.
-
-- ``validate`` - перевірка аргументів (і, за бажанням, результату) до/після виклику;
-- ``timed``    - лог часу виконання (ін'єкція clock/logger);
-- ``retries``  - повтори з експоненційним бекофом (ін'єкція sleep/logger/rand);
-- ``cached``   - кеш з TTL та інвалідацією (ін'єкція time_fn).
-
-Структура кожного: factory(...) -> decorator(func) -> wrapper(*args, **kwargs).
-Параметри фабрики доходять до wrapper через замикання.
-"""
-
 from __future__ import annotations
 
 import functools
@@ -31,11 +20,7 @@ def _noop(_: str) -> None:
     """Логер за замовчуванням: нічого не робить."""
 
 
-# ==========================================================================
-# validate
-# ==========================================================================
 class FieldError(NamedTuple):
-    """Одна помилка валідації: параметр, значення, повідомлення."""
 
     param: str
     value: Any
@@ -46,7 +31,6 @@ class FieldError(NamedTuple):
 
 
 class ValidationError(ValueError):
-    """Власний виняток: аргументи (або результат) не пройшли перевірку."""
 
     def __init__(self, func_name: str, errors: Sequence[FieldError]) -> None:
         self.func_name = func_name
@@ -66,24 +50,7 @@ def validate(
     logger: Callable[[str], None] = _noop,
     on_error: Callable[[ValidationError], None] | None = None,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Фабрика декоратора валідації.
 
-    Args:
-        rules: ``{ім'я_параметра: валідатор або список валідаторів}``.
-            Валідатор - будь-який ``Callable[[Any], str | None]``.
-        result: валідатор результату (пост-умова), перевіряється після виклику.
-        collect_all: ``False`` - зупинитися на першій помилці;
-            ``True`` - зібрати помилки з усіх параметрів.
-        logger: куди писати повідомлення про відхилені виклики.
-        on_error: хук, що отримує ``ValidationError`` перед її киданням
-            (наприклад, лічильник помилок-замикання).
-
-    Raises:
-        ValueError: одразу під час декорування, якщо в ``rules`` є ім'я,
-            якого немає в сигнатурі функції.
-        ValidationError: під час виклику, якщо дані некоректні. Сама функція
-            в цьому разі НЕ викликається.
-    """
     normalized: dict[str, tuple[Validator, ...]] = {
         name: (v,) if callable(v) else tuple(v) for name, v in (rules or {}).items()
     }
@@ -135,9 +102,6 @@ def validate(
     return decorator
 
 
-# ==========================================================================
-# timed
-# ==========================================================================
 _UNITS: dict[str, float] = {"s": 1.0, "ms": 1e3, "us": 1e6}
 
 
@@ -148,7 +112,6 @@ def timed(
     logger: Callable[[str], None] = print,
     clock: Callable[[], float] = time.perf_counter,  # ін'єкція для тестів
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Логує час виконання функції (навіть якщо вона кинула виняток)."""
     if unit not in _UNITS:
         raise ValueError(
             f"timed: unit має бути одним із {tuple(_UNITS)}, а не {unit!r}"
@@ -172,9 +135,6 @@ def timed(
     return decorator
 
 
-# ==========================================================================
-# retries
-# ==========================================================================
 def retries(
     attempts: int = 3,
     exceptions: tuple[type[BaseException], ...] = (Exception,),
@@ -186,11 +146,7 @@ def retries(
     logger: Callable[[str], None] = _noop,
     rand: Callable[[], float] = random.random,  # ін'єкція для детермінованого jitter
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Повторює виклик при винятках із ``exceptions``.
 
-    Затримка перед спробою i+1: ``delay * backoff**(i-1) + rand() * jitter``.
-    Інші винятки (зокрема ValidationError, якщо її не вказано) не повторюються.
-    """
     if attempts < 1:
         raise ValueError(f"retries: attempts має бути >= 1, отримано {attempts}")
     if delay < 0 or jitter < 0:
@@ -220,11 +176,7 @@ def retries(
     return decorator
 
 
-# ==========================================================================
-# cached
-# ==========================================================================
 class CachedFunction(Protocol[P_co, R_co]):
-    """Тип обгортки ``cached``: функція + методи керування кешем."""
 
     def __call__(self, *args: P_co.args, **kwargs: P_co.kwargs) -> R_co: ...
 
@@ -238,7 +190,6 @@ class CachedFunction(Protocol[P_co, R_co]):
 
 
 def make_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> Hashable:
-    """Простий ключ для хешованих аргументів."""
     return (args, tuple(sorted(kwargs.items())))
 
 
@@ -247,7 +198,7 @@ def cached(
     ttl: float | None = None,  # сек; None = безстроково
     time_fn: Callable[[], float] = time.time,  # ін'єкція для тестів
 ) -> Callable[[Callable[P, R]], CachedFunction[P, R]]:
-    """Кеш результатів з TTL і методами ``cache_clear`` / ``cache_invalidate``."""
+
     if ttl is not None and ttl <= 0:
         raise ValueError(f"cached: ttl має бути > 0 або None, отримано {ttl}")
 
@@ -264,8 +215,7 @@ def cached(
                     exp, val = cache[key]
                     if exp is None or now < exp:
                         return val
-                    del cache[key]  # протухло
-            # обчислюємо поза локом, щоб не тримати блокування довго
+                    del cache[key]
             val = func(*args, **kwargs)
             with lock:
                 cache[key] = (None if ttl is None else now + ttl, val)
@@ -294,9 +244,11 @@ def cached(
                 return len(cache)
 
         wrapped = cast(CachedFunction[P, R], wrapper)
-        wrapped.cache_clear = cache_clear  # type: ignore[method-assign]
-        wrapped.cache_invalidate = cache_invalidate  # type: ignore[method-assign]
-        wrapped.cache_size = cache_size  # type: ignore[method-assign]
+
+        wrapped.__dict__["cache_clear"] = cache_clear
+        wrapped.__dict__["cache_invalidate"] = cache_invalidate
+        wrapped.__dict__["cache_size"] = cache_size
+
         return wrapped
 
     return decorator
