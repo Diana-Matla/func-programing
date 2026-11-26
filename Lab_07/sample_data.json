@@ -1,0 +1,107 @@
+[
+  {
+    "title": "  the shawshank redemption ",
+    "genre": "Drama",
+    "year": "1994",
+    "rating": "9.3",
+    "votes": "2 900 000"
+  },
+  {
+    "title": "THE GODFATHER",
+    "genre": " drama ",
+    "year": 1972,
+    "rating": 9.2,
+    "votes": "2,000,000"
+  },
+  {
+    "title": "the dark knight",
+    "genre": "Action",
+    "year": "2008",
+    "rating": "9.0",
+    "votes": "2900000"
+  },
+  {
+    "title": "schindler's list",
+    "genre": "drama",
+    "year": "1993",
+    "rating": "9.0",
+    "votes": "1450000"
+  },
+  {
+    "title": "  inception",
+    "genre": "Sci-Fi",
+    "year": "2010",
+    "rating": "8.8",
+    "votes": "2600000"
+  },
+  {
+    "title": "interstellar  ",
+    "genre": "sci-fi",
+    "year": "2014",
+    "rating": "8.7",
+    "votes": "2200000"
+  },
+  {
+    "title": "the matrix",
+    "genre": "Sci-Fi",
+    "year": "1999",
+    "rating": "8.7",
+    "votes": "2100000"
+  },
+  {
+    "title": "spirited away",
+    "genre": "Animation",
+    "year": "2001",
+    "rating": "8.6",
+    "votes": "850000"
+  },
+  {
+    "title": "parasite",
+    "genre": "Thriller",
+    "year": "2019",
+    "rating": "8.5",
+    "votes": "950000"
+  },
+  {
+    "title": "whiplash",
+    "genre": "Drama",
+    "year": "2014",
+    "rating": "8.5",
+    "votes": "1000000"
+  },
+  {
+    "title": "dune: part two",
+    "genre": "Sci-Fi",
+    "year": "2024",
+    "rating": "8.5",
+    "votes": "650000"
+  },
+  {
+    "title": "oppenheimer",
+    "genre": "Drama",
+    "year": "2023",
+    "rating": "8.3",
+    "votes": "850000"
+  },
+  {
+    "title": "coco",
+    "genre": "animation",
+    "year": "2017",
+    "rating": "8.4",
+    "votes": "600000"
+  },
+  {
+    "title": "everything everywhere all at once",
+    "genre": "Action",
+    "year": "2022",
+    "rating": "7.8",
+    "votes": "550000"
+  },
+  {
+    "title": "barbie",
+    "genre": "Comedy",
+    "year": "2023",
+    "rating": "6.8",
+    "votes": "600000"
+  }
+]

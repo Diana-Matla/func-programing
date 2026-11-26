@@ -1,0 +1,20 @@
+[project]
+name = "lab5-lazy-schedule"
+version = "1.0.0"
+description = "ЛР 5, варіант 9: циклічний розклад на генераторах та itertools"
+requires-python = ">=3.10"
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
