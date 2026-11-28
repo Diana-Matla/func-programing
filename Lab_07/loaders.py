@@ -1,15 +1,3 @@
-"""Поліморфне завантаження фільмів через @singledispatch (ЛР 7, варіант 9).
-
-``load_movies(src)`` приймає:
-    * ``str``  - JSON-текст, CSV-текст або шлях до .json/.csv файлу;
-    * ``Path`` - шлях до .json/.csv файлу;
-    * відкритий текстовий файл (``io.TextIOBase``: результат ``open()``, ``StringIO``);
-    * ``list``/``tuple`` - готова колекція словників або об'єктів ``Movie``.
-
-Завжди повертає НОВИЙ ``list[dict[str, Any]]`` із "сирими" записами (вхідні дані
-не змінюються). Нормалізація типів - окремий етап конвеєра в ``core.py``.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -24,17 +12,12 @@ from models import Movie
 
 RawMovie = dict[str, Any]
 
-# "готова" функція відкриття з потрібним кодуванням (partial з методички)
 open_text: Callable[[Path], IO[str]] = partial(open, encoding="utf-8", newline="")
 
 SUPPORTED_SUFFIXES = (".json", ".csv")
 
 
-# --------------------------------------------------------------------------
-# Парсери тексту
-# --------------------------------------------------------------------------
 def _ensure_records(data: Any) -> list[RawMovie]:
-    """JSON має бути списком об'єктів або {"movies": [...]}."""
     if isinstance(data, dict) and "movies" in data:
         data = data["movies"]
     if not isinstance(data, list) or not all(isinstance(r, dict) for r in data):
@@ -52,19 +35,14 @@ def parse_csv(text: str) -> list[RawMovie]:
 
 
 def parse_text(text: str) -> list[RawMovie]:
-    """JSON, якщо текст починається з '[' або '{', інакше - CSV."""
     stripped = text.lstrip()
     if not stripped:
         return []
     return parse_json(stripped) if stripped[0] in "[{" else parse_csv(text)
 
 
-# --------------------------------------------------------------------------
-# singledispatch
-# --------------------------------------------------------------------------
 @singledispatch
 def load_movies(src: object) -> list[RawMovie]:
-    """Повертає список сирих записів про фільми з довільного джерела."""
     raise TypeError(f"Unsupported type: {type(src)!r}")
 
 
@@ -73,9 +51,9 @@ def _load_from_str(src: str) -> list[RawMovie]:
     stripped = src.strip()
     if not stripped:
         return []
-    if stripped[0] in "[{" or "\n" in stripped:  # JSON- або CSV-текст
+    if stripped[0] in "[{" or "\n" in stripped:
         return parse_text(stripped)
-    return load_movies(Path(stripped))  # інакше це шлях
+    return load_movies(Path(stripped))
 
 
 @load_movies.register
@@ -100,4 +78,4 @@ def _load_from_collection(src: list[Any] | tuple[Any, ...]) -> list[RawMovie]:
         return [m.as_dict() for m in src]
     if not all(isinstance(r, dict) for r in src):
         raise ValueError("Очікується колекція словників або Movie")
-    return [dict(r) for r in src]  # копії - без мутації вхідних даних
+    return [dict(r) for r in src]

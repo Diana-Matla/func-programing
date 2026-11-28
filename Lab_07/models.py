@@ -1,14 +1,3 @@
-"""Предметні класи з @total_ordering (ЛР 7, варіант 9).
-
-``Movie`` - фільм. Порядок: rating, потім votes, потім title.
-"Більший" фільм - кращий: вищий рейтинг, більше голосів, а при повній рівності -
-назва, що йде раніше за алфавітом. Тому ``max(movies)`` - найкращий фільм, а
-``sorted(movies, reverse=True)`` - готовий рейтинг (rating ↓, votes ↓, title ↑).
-
-``Box`` - рекомендоване завдання з методички: порядок за об'ємом, потім за площею
-фронтальної грані (w*h), потім за w.
-"""
-
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -19,8 +8,6 @@ from typing import Any
 @total_ordering
 @dataclass(frozen=True, eq=False)
 class Movie:
-    """Нормалізований фільм. Незмінний (frozen) - конвеєр не мутує дані."""
-
     title: str
     genre: str
     year: int
@@ -41,7 +28,6 @@ class Movie:
         mine, theirs = self._key(), other._key()
         if mine[:2] != theirs[:2]:
             return mine[:2] < theirs[:2]
-        # при рівних rating і votes "кращим" (більшим) є title, що раніше за алфавітом
         return mine[2] > theirs[2]
 
     def __hash__(self) -> int:
@@ -59,8 +45,6 @@ class Movie:
 @total_ordering
 @dataclass(frozen=True, eq=False)
 class Box:
-    """Коробка: порядок за об'ємом, площею фронтальної грані, шириною."""
-
     w: float
     h: float
     d: float

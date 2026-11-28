@@ -1,12 +1,3 @@
-"""Точка входу ЛР 7, варіант 9 - "Фільми та рейтинги".
-
-Приклади запуску:
-    python main.py                                   # демо + самоперевірка
-    python main.py --top 5 --year-from 2000 --min-rating 8.5
-    python main.py sample_data.csv --genre sci-fi --genre drama --top 3
-    python main.py --self-test                        # лише швидкі тести (assert)
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -40,7 +31,6 @@ def print_movies(title: str, movies: Sequence[Movie]) -> None:
 
 
 def demo_loaders(source: Path) -> None:
-    """Однаковий результат для всіх типів джерела (singledispatch)."""
     json_path = source.with_suffix(".json")
     csv_path = source.with_suffix(".csv")
     text = json_path.read_text(encoding="utf-8")
@@ -67,7 +57,6 @@ def demo_loaders(source: Path) -> None:
 
 
 def demo_operator() -> None:
-    """Кілька прикладів itemgetter / attrgetter / methodcaller."""
     row = {"title": "  the MATRIX ", "year": "1999"}
     title = pipeline(
         row, itemgetter("title"), methodcaller("strip"), methodcaller("title")
@@ -89,7 +78,6 @@ def demo_box() -> None:
 
 
 def run_self_checks() -> None:
-    """Швидкі тести з розділу 11 методички + перевірки варіанта."""
     square = partial(pow, exp=2)
     cube = partial(pow, exp=3)
     assert square(5) == 25 and cube(2) == 8
@@ -102,7 +90,7 @@ def run_self_checks() -> None:
     def dbl(x: int) -> int:
         return x * 2
 
-    assert pipeline(3, inc, dbl, inc) == 9  # ((3+1)*2)+1
+    assert pipeline(3, inc, dbl, inc) == 9
 
     json_str = DEFAULT_SOURCE.read_text(encoding="utf-8")
     assert load_movies(json_str) == load_movies(DEFAULT_SOURCE)
